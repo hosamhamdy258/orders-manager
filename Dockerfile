@@ -14,6 +14,7 @@ RUN apt-get update && apt-get install -y \
     htop \
     nano \
     git \
+    redis-server \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 

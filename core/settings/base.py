@@ -166,16 +166,6 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
-# CHANNEL_LAYERS = {
-#     "default": {
-#         "BACKEND": "channels_redis.core.RedisChannelLayer",
-#         "CONFIG": {
-#             "hosts": [("127.0.0.1", 6379)],
-#         },
-#     },
-# }
-
-CHANNEL_LAYERS = {"default": {"BACKEND": "channels.layers.InMemoryChannelLayer"}}
 
 logging.config.dictConfig(LOGGING)
 
@@ -183,7 +173,7 @@ async_logger = logging.getHandlerByName("async_queue")
 async_logger.start_listener()
 
 EMAIL_BACKEND = "des.backends.ConfiguredEmailBackend"
-ADMINS = [("Hosam", "hosamhamdy258@gmail.com")]
+ADMINS = [("Hosam", "dev.hosamhamdy@gmail.com")]
 SERVER_EMAIL = "dev.hosamhamdy@gmail.com"
 
 INVITATIONS_SIGNUP_REDIRECT = "signup"
@@ -194,3 +184,19 @@ INVITATIONS_CONFIRMATION_URL_NAME = "invitation:accept-invite"
 INVITATIONS_GONE_ON_ACCEPT_ERROR = False
 
 TRACK_SQL = False
+
+CHANNEL_LAYERS = {
+    "default": {
+        "BACKEND": "channels_redis.core.RedisChannelLayer",
+        "CONFIG": {
+            "hosts": [("127.0.0.1", 6379)],
+        },
+    },
+}
+
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.redis.RedisCache",
+        "LOCATION": "redis://127.0.0.1:6379",
+    }
+}

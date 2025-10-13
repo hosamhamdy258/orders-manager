@@ -98,7 +98,7 @@ class GroupRetries(models.Model):
 
     def get_lock_time_left(self):
         if self.lock_time:
-            end_time = self.lock_time + timedelta(minutes=configuration().lock_time_limit)
+            end_time = self.lock_time + timedelta(minutes=configuration().join_lock_time_limit)
             current_time = timezone.now()
             time_diff = end_time - current_time
             remaining_time = int(time_diff.total_seconds())

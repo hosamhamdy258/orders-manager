@@ -2,6 +2,8 @@
 
 set -e
 
+service redis-server start
+
 # Default DJANGO_DEVELOPMENT to False if not set
 DJANGO_DEVELOPMENT="${DJANGO_DEVELOPMENT:-False}"
 

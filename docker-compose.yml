@@ -23,6 +23,7 @@ services:
       - ./config/supervisor:/etc/supervisor/conf.d
 
     container_name: production
-    image: hosamhamdy/orders-manager:v1.0
+    # image: hosamhamdy/orders-manager:v1.0
+    image: order:v1.0
     environment:
       - DJANGO_DEVELOPMENT=False

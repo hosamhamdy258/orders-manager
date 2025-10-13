@@ -6,7 +6,7 @@ class OrderappConfig(AppConfig):
     name = "orderApp"
 
     def ready(self):
-        from cleaner import cleaner
+        from cleaner import startup
 
-        # cleaner()
+        startup()
         return super().ready()
