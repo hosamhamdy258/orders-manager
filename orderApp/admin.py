@@ -18,6 +18,18 @@ class MenuItemAdmin(admin.ModelAdmin):
     search_fields = ["name"]
 
 
+class OrderItemAdmin(admin.ModelAdmin):
+    list_display = [
+        "fk_order",
+        "fk_menu_item",
+        "quantity",
+    ]
+    list_filter = [
+        "fk_order__fk_user",
+        "fk_menu_item__name",
+    ]
+
+
 class OrderItemInlineAdmin(admin.TabularInline):
     model = OrderItem
     fields = ["fk_menu_item", "quantity"]
@@ -26,6 +38,20 @@ class OrderItemInlineAdmin(admin.TabularInline):
 
 
 class OrderAdmin(admin.ModelAdmin):
+    list_display = [
+        "fk_user",
+        "fk_order_room",
+        "created_at",
+        "finished_ordering",
+        "order_archived",
+    ]
+    list_filter = [
+        "fk_user",
+        "fk_order_room__name",
+        "created_at",
+        "finished_ordering",
+        "order_archived",
+    ]
     inlines = [OrderItemInlineAdmin]
     autocomplete_fields = ["fk_user", "fk_order_room"]
 
@@ -44,7 +70,7 @@ class OrderGroupAdmin(admin.ModelAdmin):
 admin.site.register(Restaurant)
 admin.site.register(MenuItem, MenuItemAdmin)
 admin.site.register(Order, OrderAdmin)
-admin.site.register(OrderItem)
+admin.site.register(OrderItem, OrderItemAdmin)
 admin.site.register(Client)
 admin.site.register(OrderRoomUser)
 admin.site.register(OrderRoom, OrderRoomAdmin)

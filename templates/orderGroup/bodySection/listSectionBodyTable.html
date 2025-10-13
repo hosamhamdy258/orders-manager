@@ -1,5 +1,5 @@
 {% extends "base/bodySection/listSectionTableBody.html" %}
-{% load i18n %}
+{% load i18n extra_tags %}
 {% block table_body_data %}
 {% with wrap=wrapper|default:"True" %}
 {% if wrap == "True" %}<tbody id="{{list_table_body_id}}" hx-swap-oob="{{swap_method|default:'innerHTML'}}:#{{list_table_body_id}}">{% endif %}
@@ -21,7 +21,7 @@
             {% include "orderGroup/bodySection/inviteAction.html" %}
         </td>
         {% endif %}
-        {% if user in item.m2m_users.all %}
+        {% if item|can_join_order_group:user %}
         <td>
             {% block extra_actions %}
             {{ block.super }}

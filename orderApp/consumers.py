@@ -24,7 +24,14 @@ from orderApp.forms import (
     OrderRoomForm,
     RestaurantForm,
 )
-from orderApp.models import GroupRetries, MenuItem, OrderGroup, OrderItem, OrderRoom
+from orderApp.models import (
+    GroupRetries,
+    MenuItem,
+    Order,
+    OrderGroup,
+    OrderItem,
+    OrderRoom,
+)
 from orderApp.orderGroupContext import OrderGroupContext
 from orderApp.orderRoomContext import OrderRoomContext
 from orderApp.orderSelectionContext import (
@@ -165,7 +172,7 @@ class OrderGroupConsumer(BaseConsumer):
 
     def updateGroupsListBuilder(self, event):
         templates, context = [], {}
-        instance = event[self.message].get("instance")
+        instance = OrderGroup.objects.get(pk=event[self.message].get("instance"))
         if instance:
             kwargs = {"instance": instance}
             context.update({"swap_method": "afterbegin"})
@@ -194,7 +201,7 @@ class OrderGroupConsumer(BaseConsumer):
         if form.is_valid():
             instance = form.save(True)
             instance.add_user_to_group(user=self.get_user())
-            self.sendUpdateGroupsList({"message": {"message_type": "sendUpdateGroupsList", "instance": instance}})
+            self.sendUpdateGroupsList({"message": {"message_type": "sendUpdateGroupsList", "instance": instance.pk}})
         else:
             context.update({"form": form})
         templates.append("orderGroup/bottomSection/form/formGroupItem.html")
@@ -244,7 +251,7 @@ class OrderGroupConsumer(BaseConsumer):
                 context.update({"url": reverse("order_room", args=[order_group.group_number])})
                 templates.append("base/helpers/redirector.html")
                 order_group.add_user_to_group(self.get_user())
-                self.updateConnectedUsers({"message": {"message_type": "updateConnectedUsers", "instance": order_group}})
+                self.updateConnectedUsers({"message": {"message_type": "updateConnectedUsers", "instance": order_group.pk}})
             else:
                 retry_instance.failed_retry()
                 if retry_instance.can_retry():
@@ -263,7 +270,7 @@ class OrderGroupConsumer(BaseConsumer):
     @group_message
     def updateConnectedUsers(self, event):
         templates, context = [], {}
-        context.update({"item": event[self.message]["instance"]})
+        context.update({"item": OrderGroup.objects.get(pk=event[self.message]["instance"])})
         templates.append("orderGroup/bodySection/connectedUsers.html")
         self.response_builder(templates, context)
 
@@ -314,7 +321,8 @@ class OrderRoomConsumer(GroupConsumerMixin, BaseConsumer):
     @group_message
     def updateRoomsList(self, event):
         templates, context = [], {}
-        context.update(**self.get_context_builder().get_list_context(instance=event["message"].get("instance")))
+        instance = OrderRoom.objects.get(pk=event["message"].get("instance"))
+        context.update(**self.get_context_builder().get_list_context(instance=instance))
         templates.append("orderRoom/bodySection/listSectionBodyTable.html")
         self.response_builder(templates, context)
 
@@ -332,7 +340,7 @@ class OrderRoomConsumer(GroupConsumerMixin, BaseConsumer):
         form = OrderRoomForm(event[self.message])
         if form.is_valid():
             instance = form.save(True)
-            self.updateRoomsList({"message": {"message_type": "updateRoomsList", "instance": instance}})
+            self.updateRoomsList({"message": {"message_type": "updateRoomsList", "instance": instance.pk}})
         else:
             context.update({"form": form})
         templates.append("orderRoom/bottomSection/form/formGroupItem.html")
@@ -345,7 +353,7 @@ class OrderRoomConsumer(GroupConsumerMixin, BaseConsumer):
 
     def updateConnectedUsers(self, event):
         templates, context = [], {}
-        context.update({"item": event[self.message]["instance"]})
+        context.update({"item": OrderRoom.objects.get(pk=event[self.message]["instance"])})
         templates.append("orderRoom/bodySection/connectedUsers.html")
         self.response_builder(templates, context)
 
@@ -440,14 +448,13 @@ class OrderSelectionConsumer(GroupConsumerMixin, BaseConsumer):
 
             if finished_state["finished"]:
                 context.update({"remove_errors": True})
-
                 context.update(**self.get_context_builder().get_form_context())
                 templates.append("orderSelection/bottomSection/form/formOrderItem.html")
 
                 context.update(**self.get_context_builder().get_details_context())
                 templates.append("base/bodySection/detailsSection.html")
 
-                self.membersOrders({"message": {"message_type": "membersOrders", "instance": order}})
+                self.membersOrders({"message": {"message_type": "membersOrders", "instance": order.pk}})
 
             else:
                 context.update(EM.FINISH_ORDER)
@@ -458,8 +465,9 @@ class OrderSelectionConsumer(GroupConsumerMixin, BaseConsumer):
 
     @group_message
     def membersOrders(self, event):
+        instance = Order.objects.get(pk=event["message"].get("instance"))
         templates, context = [], {}
-        context.update(**self.get_context_builder().get_list_context(instance=event["message"].get("instance")))
+        context.update(**self.get_context_builder().get_list_context(instance=instance))
         templates.append("orderSelection/bodySection/listSectionBodyTable.html")
         self.response_builder(templates, context)
 
@@ -523,7 +531,7 @@ class OrderSelectionConsumer(GroupConsumerMixin, BaseConsumer):
             ORDER_ROOM_CHANNEL_GROUP,
             {
                 "type": "updateConnectedUsers",
-                "message": {"message_type": "updateConnectedUsers", "instance": self.get_order_room()},
+                "message": {"message_type": "updateConnectedUsers", "instance": self.get_order_room().pk},
             },
         )
 

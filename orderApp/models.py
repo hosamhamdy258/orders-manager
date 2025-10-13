@@ -234,7 +234,11 @@ class Order(models.Model):
         return self.fk_user.username
 
     def total_order(self):
-        return round(self.orderitem_set.aggregate(total=Sum(F("quantity") * F("fk_menu_item__price"), output_field=models.DecimalField(max_digits=9, decimal_places=2)))["total"], 2)
+        total = self.orderitem_set.aggregate(total=Sum(F("quantity") * F("fk_menu_item__price"), output_field=models.DecimalField(max_digits=9, decimal_places=2)))["total"]
+        if total:
+            return round(total, 2)
+        else:
+            return 0
 
     @classmethod
     def check_order_limit_per_room(cls, user, order_room):
