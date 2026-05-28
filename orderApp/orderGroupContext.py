@@ -1,10 +1,12 @@
 from django.contrib.auth import get_user_model
+from django.db.models import Count
 from django.utils.translation import gettext_lazy as _
 
 from orderApp.context import BaseContext
 from orderApp.enums import CurrentViews as CV
 from orderApp.enums import GeneralContextKeys as GC
 from orderApp.enums import ViewContextKeys as VC
+from orderApp.forms import OrderGroupForm
 from orderApp.models import OrderGroup
 
 UserModel = get_user_model()
@@ -31,7 +33,7 @@ class OrderGroupContext(BaseContext):
                 VC.LIST_INVITE_ACTION_MESSAGE_TYPE: "sendInvite",
                 VC.LIST_SECTION_DATA: [instance] if instance else self.get_user_order_groups(self.get_user()),
                 VC.LIST_TABLE_HEADERS: [_("Group"), _("Members")],
-                GC.ACTION_JOIN_BUTTON: {"name": _("Open")},
+                GC.ACTION_JOIN_BUTTON: {"name": _("Open"), "icon": None},
                 GC.ACTION_SHOW_BUTTON: {"name": _("Manage"), "icon": "bi bi-gear-fill"},
                 GC.ACTION_INVITE_BUTTON: {"name": _("Invite"), "icon": "bi bi-envelope-plus"},
                 VC.LIST_SECTION_TEMPLATE: "base/bodySection/listSection.html",
@@ -58,11 +60,12 @@ class OrderGroupContext(BaseContext):
     def get_form_context(self):
         ctx = super().get_form_context()
         ctx.update({VC.FORM_SECTION_TEMPLATE: "orderGroup/bottomSection/form/formGroupItem.html"})
+        ctx.update({"form": OrderGroupForm()})
         return ctx
 
     def get_user_order_groups(self, user):
-        return OrderGroup.objects.all().order_by("-id")  # ! for testing
-        # return OrderGroup.objects.filter(Q(m2m_users=user) | Q(fk_owner=user)).order_by("-id").distinct() # TODO when invitation system ready
+        return OrderGroup.objects.all().prefetch_related("m2m_users").annotate(members_count=Count("m2m_users")).order_by("-id")  # ! for testing
+        # return OrderGroup.objects.filter(Q(m2m_users=user) | Q(fk_owner=user)).prefetch_related("m2m_users").order_by("-id").distinct() # TODO when invitation system ready
 
     def get_order_group_members(self, group):
         return UserModel.objects.filter(group_members=group)

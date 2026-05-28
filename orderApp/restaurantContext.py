@@ -3,6 +3,7 @@ from django.utils.translation import gettext_lazy as _
 from orderApp.context import BaseContext
 from orderApp.enums import CurrentViews as CV
 from orderApp.enums import ViewContextKeys as VC
+from orderApp.forms import MenuItemForm, RestaurantForm
 from orderApp.models import MenuItem, Restaurant
 
 # from orderApp.orderSelectionContext import get_restaurant_menu_items
@@ -58,6 +59,8 @@ class RestaurantContext(BaseContext):
             {
                 VC.FORM_SECTION_TEMPLATE: "restaurant/bottomSection/form/formRestaurant.html",
                 VC.EXTRA_FORM_SECTION_TEMPLATE: "restaurant/bottomSection/form/formMenuItem.html",
+                "restaurant_form": RestaurantForm(),
+                "menu_item_form": MenuItemForm(),
             }
         )
         return ctx

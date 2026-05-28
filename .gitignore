@@ -166,3 +166,7 @@ static/
 logs/
 
 .history
+.opencode/**
+.specify/**
+
+AGENTS.md

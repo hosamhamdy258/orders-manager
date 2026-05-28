@@ -32,12 +32,16 @@
     </tr>
     <tr class="row-{{ item.group_number }} row-enter d-none">
         <td>
+            {% if join_form_error %}
             {% include "orderGroup/bodySection/joinForm.html" with join_error=join_form_error %}
+            {% endif %}
         </td>
     </tr>
     <tr class="row-{{ item.group_number }} row-invite d-none">
         <td>
+            {% if invite_form_error %}
             {% include "orderGroup/bodySection/inviteForm.html" with join_error=invite_form_error %}
+            {% endif %}
         </td>
     </tr>
     {% if wrap == "True" %}

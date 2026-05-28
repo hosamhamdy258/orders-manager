@@ -19,7 +19,9 @@
             <button type="submit" class="btn btn-outline-success"><i class="bi bi-plus-lg"></i> {% translate "Add Group" %}</button>
         </div>
     </div>
+    {% if form %}
     {% for error in form.non_field_errors %}
     {% include "base/helpers/error.html" %}
     {% endfor %}
+    {% endif %}
 </form>

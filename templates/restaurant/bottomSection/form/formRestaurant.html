@@ -3,8 +3,8 @@
     <input type="hidden" name="message_type" value="addRestaurant">
     <div class="row g-3 align-items-center mb-3">
         <div class="col">
-            <input type="text" class="form-control" id="restaurant" name="name" placeholder='{% translate "Restaurant Name" %}' value="{{form.name.value}}" required autocomplete="off" {% if disable_form %}disabled{% endif %}>
-            {% for error in form.name.errors %}
+            <input type="text" class="form-control" id="restaurant" name="name" placeholder='{% translate "Restaurant Name" %}' value="{{restaurant_form.name.value}}" required autocomplete="off" {% if disable_form %}disabled{% endif %}>
+            {% for error in restaurant_form.name.errors %}
             {% include "base/helpers/error.html" %}
             {% endfor %}
         </div>

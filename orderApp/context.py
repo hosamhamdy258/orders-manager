@@ -70,7 +70,7 @@ class BaseContext:
         return ctx
 
     def _get_common_context(self):
-        return {VC.USER: self.get_user(), VC.CURRENT: self.get_view_type()}
+        return {**self.get_extra_context(), VC.USER: self.get_user(), VC.CURRENT: self.get_view_type()}
 
     def get_base_context(self):
         return {GC.NAVIGATION_BUTTONS: NAVIGATION_BUTTONS, VC.CURRENT: self.get_view_type()}

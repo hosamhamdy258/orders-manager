@@ -58,7 +58,7 @@ class OrderGroup(models.Model):
         ]
 
     def get_group_members_count(self):
-        return len(self.m2m_users.all())
+        return getattr(self, "members_count", self.m2m_users.count())
 
     def add_user_to_group(self, user):
         return self.m2m_users.add(user)
@@ -67,7 +67,10 @@ class OrderGroup(models.Model):
         return self.m2m_users.remove(user)
 
     def can_join_group(self, user):
-        return self.__class__.objects.filter(Q(m2m_users=user) | Q(fk_owner=user), pk=self.pk).exists()
+        if hasattr(self, "_prefetched_objects_cache") and "m2m_users" in self._prefetched_objects_cache:
+            user_ids = {u.id for u in self.m2m_users.all()}
+            return user.id in user_ids or self.fk_owner_id == user.id
+        return self.fk_owner_id == user.id or self.m2m_users.filter(pk=user.pk).exists()
 
 
 class GroupRetries(models.Model):
@@ -200,12 +203,12 @@ class MenuItem(models.Model):
         ]
 
     def __str__(self):
-        keys = [self.fk_restaurant, self.name]
+        keys = [self.fk_restaurant.name, self.name]
         return " | ".join(list(map(str, keys)))
 
     @classmethod
     def get_restaurant_menu_items(cls, restaurant):
-        return cls.objects.filter(fk_restaurant=restaurant).order_by("-id")
+        return cls.objects.filter(fk_restaurant=restaurant).prefetch_related("fk_restaurant").order_by("-id")
 
 
 class CustomOrderManager(models.Manager):

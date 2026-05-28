@@ -1,3 +1,4 @@
+import traceback
 from functools import wraps
 
 from asgiref.sync import async_to_sync
@@ -149,9 +150,14 @@ class BaseConsumer(JsonWebsocketConsumer):
         self.response_builder(templates, context)
 
     def response_builder(self, templates, context):
-        response = templates_builder(context, templates)
-        for part in response:
-            self.send(text_data=part)
+        try:
+            response = templates_builder(context, templates)
+            for part in response:
+                self.send(text_data=part)
+        except Exception as e:
+            stack = traceback.format_exc()
+            print(stack)
+            print(e)
 
     def heartbeat(self, event):
         Presence.objects.touch(self.get_channel_name())
@@ -557,16 +563,16 @@ class RestaurantConsumer(BaseConsumer):
     def addRestaurant(self, event):
         templates, context = [], {}
         #  TODO Make restaurant linked to group for approvement later
-        form = RestaurantForm(event[self.message])
-        if form.is_valid():
-            instance = form.save(True)
+        restaurant_form = RestaurantForm(event[self.message])
+        if restaurant_form.is_valid():
+            instance = restaurant_form.save(True)
             context.update(**self.get_context_builder().get_list_context(instance=instance))
             templates.append("restaurant/bodySection/listSectionBodyTable.html")
 
             templates.append("base/bodySection/detailsSection.html")
             templates.append("restaurant/bottomSection/form/formMenuItem.html")
         else:
-            context.update({"form": form})
+            context.update({"restaurant_form": restaurant_form})
 
         templates.append("restaurant/bottomSection/form/formRestaurant.html")
 
@@ -586,14 +592,14 @@ class RestaurantConsumer(BaseConsumer):
 
     def addMenuItem(self, event):
         templates, context = [], {}
-        form = MenuItemForm(event[self.message])
-        if form.is_valid():
-            instance = form.save(True)
+        menu_item_form = MenuItemForm(event[self.message])
+        if menu_item_form.is_valid():
+            instance = menu_item_form.save(True)
             context.update({**self.get_context_builder().get_details_context(menu_item=instance)})
             context.update({"swap_method": "afterbegin"})
             templates.append("restaurant/bodySection/detailsSectionBodyTable.html")
-            form = MenuItemForm(initial={"fk_restaurant": event[self.message].get("fk_restaurant")})
+            menu_item_form = MenuItemForm(initial={"fk_restaurant": event[self.message].get("fk_restaurant")})
 
-        context.update({"form": form})
+        context.update({"menu_item_form": menu_item_form})
         templates.append("restaurant/bottomSection/form/formMenuItem.html")
         self.response_builder(templates, context)
