@@ -56,7 +56,7 @@ class OrderSelectionContext(BaseContext):
         ctx = super().get_list_context()
 
         if instance:
-            LIST_SECTION_DATA = [instance]
+            LIST_SECTION_DATA = instance
         elif all_orders:
             LIST_SECTION_DATA = self.get_all_orders(order_room=self.get_order_room())
         else:
