@@ -172,17 +172,6 @@ class OrderRoomUser(models.Model):
         keys = [self.fk_user, self.fk_order_room]
         return generate_str(keys=keys)
 
-    def get_time_left(self):
-        end_time = self.joined + timedelta(minutes=configuration().order_time_limit)
-        current_time = timezone.now()
-        remaining_time = end_time - current_time
-        return int(remaining_time.total_seconds())
-
-    @classmethod
-    def check_ordering_timeout(cls, user, order_room):
-        time_left = cls.objects.get(fk_user=user, fk_order_room=order_room).get_time_left()
-        return {"disabled": time_left <= 0, "reason": "time_out", "time_left": time_left}
-
 
 class Restaurant(models.Model):
     name = models.CharField(_("Restaurant Name"), max_length=SMALL_NAME_LENGTH, unique=True)
@@ -205,10 +194,6 @@ class MenuItem(models.Model):
     def __str__(self):
         keys = [self.fk_restaurant.name, self.name]
         return " | ".join(list(map(str, keys)))
-
-    @classmethod
-    def get_restaurant_menu_items(cls, restaurant):
-        return cls.objects.filter(fk_restaurant=restaurant).prefetch_related("fk_restaurant").order_by("-id")
 
 
 class CustomOrderManager(models.Manager):
@@ -242,11 +227,6 @@ class Order(models.Model):
             return round(total, 2)
         else:
             return 0
-
-    @classmethod
-    def check_order_limit_per_room(cls, user, order_room):
-        disabled = cls.objects.filter(fk_user=user, fk_order_room=order_room, finished_ordering=True).count() >= configuration().order_limit
-        return {"disabled": disabled, "reason": "order_limit"}
 
 
 class OrderItem(models.Model):

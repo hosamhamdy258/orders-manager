@@ -1,7 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
 
-from orderApp.commonContext import NAVIGATION_BUTTONS
+from orderApp.contexts.commonContext import NAVIGATION_BUTTONS
 from orderApp.enums import CurrentViews as CV
 from orderApp.enums import GeneralContextKeys as GC
 from orderApp.enums import ViewContextKeys as VC
@@ -46,8 +46,8 @@ class BaseContext:
         return self.user
 
     def get_order_group(self):
-        if not hasattr(self, "order_group") or self.order_group is None:
-            raise NotImplementedError("Context must be initialized with an 'order_group' keyword argument.")
+        if not hasattr(self, "order_group.py") or self.order_group is None:
+            raise NotImplementedError("Context must be initialized with an 'order_group.py' keyword argument.")
         return self.order_group
 
     def get_view_type(self):

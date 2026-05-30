@@ -1,6 +1,6 @@
 {% load i18n%}
 <form id="order_item_form" ws-send hx-swap="outerHTML">
-  <input type="hidden" name="message_type" value="addOrderItem">
+  <input type="hidden" name="message_type" value="add_order_item">
   {% for error in form.non_field_errors %}
   {% include "base/helpers/error.html" %}
   {% endfor %}

@@ -1,6 +1,6 @@
 {% load i18n%}
 <form id="finishOrder" ws-send hx-swap-oob="innerHTML">
-    <input type="hidden" name="message_type" value="finishOrder">
+    <input type="hidden" name="message_type" value="finish_order">
     <button type="submit" class="btn btn-outline-success w-100 time_lock" {% if disable_order_item_form or disable_finish_button %}disabled{% endif %}>{% translate "Finish Ordering" %}</button>
     {% if finish_order_error %}
     {% include "base/helpers/error.html" with error=finish_order_error %}

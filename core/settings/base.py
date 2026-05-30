@@ -17,7 +17,7 @@ from pathlib import Path
 
 from django.utils.translation import gettext_lazy as _
 
-from logger_config import LOGGING
+from utils.logger_config import LOGGING_DICT
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent.parent
@@ -166,11 +166,10 @@ MEDIA_ROOT = os.path.join(BASE_DIR, "media")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"
 
+LOGGING_CONFIG = "utils.logging_config.custom_config"
 
-logging.config.dictConfig(LOGGING)
+LOGGING = LOGGING_DICT
 
-async_logger = logging.getHandlerByName("async_queue")
-async_logger.start_listener()
 
 EMAIL_BACKEND = "des.backends.ConfiguredEmailBackend"
 ADMINS = [("Hosam", "dev.hosamhamdy@gmail.com")]

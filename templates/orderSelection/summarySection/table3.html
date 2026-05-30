@@ -9,14 +9,14 @@
 
 {% block table_body_data %}
 
-{% for user, restaurantGroup in orderUsersRestaurantSummaryGrouped.items %}
+{% for user, restaurantGroup in order_users_restaurant_summary_grouped.items %}
 {% include "orderSelection/summarySection/nestHeader.html" with data=user %}
 {% for restaurant,orderItems in restaurantGroup.items %}
 {% include "orderSelection/summarySection/nestHeader.html" with data=restaurant opacity=50 %}
 {% include "orderSelection/summarySection/itemsLoop.html" %}
-{% include "orderSelection/summarySection/nestSectionTotal.html" with title="Restaurant Total" looper=totals_orderUsersTotalSummaryGrouped.items data=restaurant %}
+{% include "orderSelection/summarySection/nestSectionTotal.html" with title="Restaurant Total" looper=totals_order_users_total_summary_grouped.items data=restaurant %}
 {% endfor %}
-{% include "orderSelection/summarySection/sectionTotal.html" with title="User Total" looper=totals_orderUsersSummaryGrouped.items data=user %}
+{% include "orderSelection/summarySection/sectionTotal.html" with title="User Total" looper=totals_order_users_summary_grouped.items data=user %}
 {% include "orderSelection/summarySection/spacer.html" %}
 {% endfor %}
 {% include "orderSelection/summarySection/grandTotal.html" %}

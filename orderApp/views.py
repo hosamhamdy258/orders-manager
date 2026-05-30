@@ -12,13 +12,15 @@ from django.utils.translation import gettext_lazy as _
 from django.views.decorators.cache import never_cache
 from django.views.generic import TemplateView
 
+from orderApp.contexts.orderGroupContext import OrderGroupContext
+from orderApp.contexts.orderRestaurantContext import RestaurantContext
+from orderApp.contexts.orderRoomContext import OrderRoomContext
+from orderApp.contexts.orderSelectionContext import OrderSelectionContext
 from orderApp.enums import CurrentViews as CV
 from orderApp.enums import GeneralContextKeys as GC
-from orderApp.models import Client, MenuItem, OrderGroup, OrderRoom
-from orderApp.orderGroupContext import OrderGroupContext
-from orderApp.orderRoomContext import OrderRoomContext
-from orderApp.orderSelectionContext import OrderSelectionContext
-from orderApp.restaurantContext import RestaurantContext
+from orderApp.querysets.menu_item import MenuItemQuerySet
+from orderApp.querysets.order_group import OrderGroupQuerySet
+from orderApp.querysets.order_room import OrderRoomQuerySet
 
 decorators = [never_cache]
 
@@ -68,7 +70,7 @@ class HasAccessMixin:
         if request.user.is_authenticated:
             try:
                 if kwargs.get(GC.GROUP_NUMBER):
-                    self.group = OrderGroup.objects.get(group_number=kwargs.get(GC.GROUP_NUMBER))
+                    self.group = OrderGroupQuerySet.get_order_group_by_number(GC.GROUP_NUMBER)
             except ObjectDoesNotExist:
                 messages.error(request, {"code": 404})
                 return redirect("redirect")
@@ -79,7 +81,7 @@ class HasAccessMixin:
 
             try:
                 if kwargs.get(GC.ROOM_NUMBER):
-                    self.room = OrderRoom.objects.get(room_number=kwargs.get(GC.ROOM_NUMBER))
+                    self.room = OrderRoomQuerySet.get_order_room_by_number(GC.ROOM_NUMBER)
             except ObjectDoesNotExist:
                 messages.error(request, {"code": 404})
                 return redirect("redirect")
@@ -119,7 +121,7 @@ class RestaurantView(BaseView):
 def get_context(user, view=CV.ORDER_GROUP, order_group=None, order_room=None):
     kwargs = {
         "user": user,
-        "order_group": order_group,
+        "order_group.py": order_group,
         "order_room": order_room,
     }
     match view:
@@ -137,11 +139,13 @@ def get_context(user, view=CV.ORDER_GROUP, order_group=None, order_room=None):
 
 def menuitems(request):
     restaurant = request.GET.get("fk_restaurant")
-    menuItems = MenuItem.get_restaurant_menu_items(restaurant)
+    menuItems = MenuItemQuerySet.get_restaurant_menu_items(restaurant)
     return render(request, "orderSelection/bottomSection/form/menuItems.html", {"menuItems": menuItems})
 
 
 def announcement(request):
+    from orderApp.models import Client
+
     # Group.objects.all().delete()
     channels = Client.objects.all()
     channel_layer = get_channel_layer()

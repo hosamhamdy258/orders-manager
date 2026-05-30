@@ -1,6 +1,6 @@
 {% load i18n%}
 <form id="add_restaurant" ws-send hx-swap="outerHTML">
-    <input type="hidden" name="message_type" value="addRestaurant">
+    <input type="hidden" name="message_type" value="add_restaurant">
     <div class="row g-3 align-items-center mb-3">
         <div class="col">
             <input type="text" class="form-control" id="restaurant" name="name" placeholder='{% translate "Restaurant Name" %}' value="{{restaurant_form.name.value}}" required autocomplete="off" {% if disable_form %}disabled{% endif %}>

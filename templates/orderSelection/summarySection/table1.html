@@ -9,10 +9,10 @@
 
 {% block table_body_data %}
 
-{% for restaurant, orderItems in orderTotalSummaryGrouped.items %}
+{% for restaurant, orderItems in order_total_summary_grouped.items %}
 {% include "orderSelection/summarySection/nestHeader.html" with data=restaurant %}
 {% include "orderSelection/summarySection/itemsLoop.html" %}
-{% include "orderSelection/summarySection/sectionTotal.html" with title="Restaurant Total" looper=totals_orderTotalSummary.items data=restaurant %}
+{% include "orderSelection/summarySection/sectionTotal.html" with title="Restaurant Total" looper=totals_order_total_summary.items data=restaurant %}
 {% include "orderSelection/summarySection/spacer.html" %}
 {% endfor %}
 {% include "orderSelection/summarySection/grandTotal.html" %}

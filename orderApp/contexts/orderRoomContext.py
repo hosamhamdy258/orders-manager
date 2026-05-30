@@ -1,16 +1,25 @@
 from django.contrib.auth import get_user_model
 from django.utils.translation import gettext_lazy as _
 
-from orderApp.context import BaseContext
+from orderApp.contexts.base import BaseContext
 from orderApp.enums import CurrentViews as CV
 from orderApp.enums import ViewContextKeys as VC
-from orderApp.models import OrderRoom
+from orderApp.querysets.order_room import OrderRoomQuerySet
+from orderApp.querysets.user import UserQuerySet
 
 UserModel = get_user_model()
 
 
 class OrderRoomContext(BaseContext):
     view_type = CV.ORDER_ROOM
+
+    @staticmethod
+    def __get_order_group_rooms(group):
+        return OrderRoomQuerySet.get_order_group_rooms(group)
+
+    @staticmethod
+    def __get_order_room_members(group):
+        return UserQuerySet.get_order_room_members(group)
 
     def get_base_context(self):
         ctx = super().get_base_context()
@@ -24,8 +33,8 @@ class OrderRoomContext(BaseContext):
         ctx.update(
             {
                 VC.LIST_SECTION_TITLE: _("Room List"),
-                VC.LIST_MESSAGE_TYPE: "showRoomMembers",
-                VC.LIST_SECTION_DATA: [instance] if instance else self.get_order_group_rooms(self.get_order_group()),
+                VC.LIST_MESSAGE_TYPE: "show_room_members",
+                VC.LIST_SECTION_DATA: [instance] if instance else self.__get_order_group_rooms(self.get_order_group()),
                 VC.LIST_TABLE_HEADERS: [_("Room Name"), _("Connected Users")],
                 # GC.ACTION_JOIN_BUTTON: {"name": _("Join")},
                 # GC.ACTION_SHOW_BUTTON: {"name": _("Manage"), "icon": "bi bi-gear-fill"},
@@ -41,7 +50,7 @@ class OrderRoomContext(BaseContext):
         ctx.update(
             {
                 VC.DETAILS_SECTION_TITLE: _("Room Members"),
-                VC.DETAILS_SECTION_DATA: self.get_order_room_members(instance) if instance else None,
+                VC.DETAILS_SECTION_DATA: self.__get_order_room_members(instance) if instance else None,
                 VC.DETAILS_TABLE_HEADERS: [_("Name")],
                 VC.DETAILS_SECTION_TEMPLATE: "base/bodySection/detailsSection.html",
                 VC.DETAILS_SECTION_BODY_TEMPLATE: "base/bodySection/detailsSectionBody.html",
@@ -54,9 +63,3 @@ class OrderRoomContext(BaseContext):
         ctx = super().get_form_context()
         ctx.update({VC.FORM_SECTION_TEMPLATE: "orderRoom/bottomSection/form/formGroupItem.html"})
         return ctx
-
-    def get_order_group_rooms(self, group):
-        return OrderRoom.objects.filter(fk_order_group=group).order_by("-id")
-
-    def get_order_room_members(self, group):
-        return UserModel.objects.filter(order_members=group)

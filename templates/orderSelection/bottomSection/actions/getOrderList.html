@@ -1,6 +1,6 @@
 {% load i18n %}
 <form id="get_orders" ws-send hx-swap-oob="innerHTML">
-    <input type="hidden" name="message_type" value="OrdersList">
+    <input type="hidden" name="message_type" value="orders_list">
     {% if all_orders %}
     <input type="checkbox" name="all_orders" checked hidden>
     {% endif %}

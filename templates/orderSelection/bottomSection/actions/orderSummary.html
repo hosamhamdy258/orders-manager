@@ -1,6 +1,6 @@
 {% load i18n %}
 <form id="orderSammary" ws-send hx-swap-oob="innerHTML">
-    <input type="hidden" name="message_type" value="groupOrderSummary">
+    <input type="hidden" name="message_type" value="group_order_summary">
     <button type="submit" class="btn btn-outline-success w-100">{% translate "Orders Summary" %}</button>
     {% if order_summary_error %}
     {% include "base/helpers/error.html" with error=order_summary_error %}

@@ -1,12 +1,11 @@
 from django.utils.translation import gettext_lazy as _
 
-from orderApp.context import BaseContext
+from orderApp.contexts.base import BaseContext
 from orderApp.enums import CurrentViews as CV
 from orderApp.enums import ViewContextKeys as VC
 from orderApp.forms import MenuItemForm, RestaurantForm
-from orderApp.models import MenuItem, Restaurant
-
-# from orderApp.orderSelectionContext import get_restaurant_menu_items
+from orderApp.querysets.menu_item import MenuItemQuerySet
+from orderApp.querysets.restaurant import RestaurantQuerySet
 
 
 class RestaurantContext(BaseContext):
@@ -27,8 +26,8 @@ class RestaurantContext(BaseContext):
         ctx.update(
             {
                 VC.LIST_SECTION_TITLE: _("Restaurant List"),
-                VC.LIST_MESSAGE_TYPE: "showRestaurantItems",
-                VC.LIST_SECTION_DATA: [instance] if instance else Restaurant.objects.all().order_by("-id"),
+                VC.LIST_MESSAGE_TYPE: "show_restaurant_items",
+                VC.LIST_SECTION_DATA: [instance] if instance else RestaurantQuerySet.get_restaurant_list(),
                 VC.LIST_TABLE_HEADERS: [_("Restaurant Name")],
                 VC.LIST_SECTION_TEMPLATE: "base/bodySection/listSection.html",
                 VC.LIST_SECTION_BODY_TEMPLATE: "base/bodySection/listSectionBody.html",
@@ -42,10 +41,10 @@ class RestaurantContext(BaseContext):
         ctx.update(
             {
                 VC.DETAILS_SECTION_TITLE: _("Menu Items"),
-                VC.DETAILS_MESSAGE_TYPE: "deleteMenuItem",
-                VC.DETAILS_SECTION_DATA: MenuItem.get_restaurant_menu_items(restaurant=instance) if instance else [menu_item] if menu_item else None,
+                VC.DETAILS_MESSAGE_TYPE: "delete_menu_item",
+                VC.DETAILS_SECTION_DATA: MenuItemQuerySet.get_restaurant_menu_items(restaurant=instance) if instance else [menu_item] if menu_item else None,
                 VC.DETAILS_TABLE_HEADERS: [_("Item Name"), _("Price")],
-                VC.DETAILS_CURRENT_SELECTION: Restaurant.objects.get(pk=instance) if instance else None,
+                VC.DETAILS_CURRENT_SELECTION: RestaurantQuerySet.get_restaurant(restaurant_id=instance),
                 VC.DETAILS_SECTION_TEMPLATE: "base/bodySection/detailsSection.html",
                 VC.DETAILS_SECTION_BODY_TEMPLATE: "base/bodySection/detailsSectionBody.html",
                 VC.DETAILS_SECTION_TABLE_BODY_TEMPLATE: "restaurant/bodySection/detailsSectionBodyTable.html",

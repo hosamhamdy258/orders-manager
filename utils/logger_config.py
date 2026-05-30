@@ -1,9 +1,9 @@
 import os
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent
+BASE_DIR = Path(__file__).resolve().parent.parent
 
-LOGGING = {
+LOGGING_DICT = {
     "version": 1,
     "disable_existing_loggers": False,
     "formatters": {
@@ -28,12 +28,20 @@ LOGGING = {
             "formatter": "verbose",
             "level": "INFO",
         },
+        "console2": {
+            "class": "logging.StreamHandler",
+            "formatter": "verbose",
+            "level": "DEBUG",
+        },
         "async_queue": {
-            "()": "logging_utils.LoggingQueue",
+            "()": "utils.logging_utils.LoggingQueue",
             "handlers": {
                 "root": ["console", "file"],
                 "django": ["console", "file"],
                 "django.request": ["console", "file"],
+                "channels_queries": ["console"],
+                # "django.db.backends": ["console2"],
+                # "django.template": ["console2"],
             },
             "respect_handler_level": True,
         },
@@ -51,12 +59,12 @@ LOGGING = {
     "loggers": {
         "django": {
             "handlers": ["async_queue"],
-            "level": "INFO",
+            "level": "DEBUG",
             "propagate": False,
         },
         "django.request": {
             "handlers": ["async_queue"],
-            "level": "INFO",
+            "level": "DEBUG",
             "propagate": False,
         },
     },
